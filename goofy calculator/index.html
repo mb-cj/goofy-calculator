@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>fReAkY calculator</title>
+  <style>
+    :root { --bg: rgba(0,0,0,.55); --card:#111; --text:#fff; --muted:#9aa; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background:#f2f3f5; }
+
+    .open {
+      margin: 24px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #1f6feb;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .overlay {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .overlay.show { display: flex; }
+
+    .modal {
+      width: min(420px, 92vw);
+      height: min(520px, 88vh);
+      background: #0c0f14;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      overflow: hidden;
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .modal-header {
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      color: var(--text);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .modal-header small { color: var(--muted); }
+    .close {
+      border:0;
+      background: transparent;
+      color: #c9d1d9;
+      font-size: 22px;
+      cursor:pointer;
+      line-height: 1;
+    }
+
+    .content {
+      padding: 14px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 10px;
+      color: var(--text);
+    }
+    .display {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 48px;
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .expr { color:#c9d1d9; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .res  { color:#fff; font-weight: 700; font-size: 18px; }
+
+    .grid {
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      align-content: start;
+    }
+    .btn {
+      padding: 14px 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 16px;
+      user-select: none;
+    }
+    .btn.op { background: rgba(31,111,235,.18); border-color: rgba(31,111,235,.30); }
+    .btn.eq { background: rgba(46,160,67,.22); border-color: rgba(46,160,67,.35); font-weight: 700; }
+    .btn.cl { background: rgba(248,81,73,.18); border-color: rgba(248,81,73,.30); }
+
+    .full-image {
+      position:absolute;
+      inset: 0;
+      display:none;
+      background:#000;
+    }
+    .full-image.show { display:block; }
+    .full-image img {
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+    }
+  </style>
+</head>
+
+<body>
+  <button class="open" id="openBtn">Dont open NOO NOOOOOO</button>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Calculadora">
+      <div class="modal-header">
+        <div>
+          <div style="font-weight:700">fReAkY calculator</div>
+        </div>
+        <button class="close" id="closeBtn" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="content" id="calcView">
+        <div class="display">
+          <div class="expr" id="expr"></div>
+          <div class="res" id="res">0</div>
+        </div>
+
+        <div style="color:var(--muted); font-size:12px;">
+        </div>
+
+        <div class="grid" id="keys">
+          <button class="btn cl" data-k="C">C</button>
+          <button class="btn" data-k="(">(</button>
+          <button class="btn" data-k=")">)</button>
+          <button class="btn op" data-k="/">÷</button>
+
+          <button class="btn" data-k="7">7</button>
+          <button class="btn" data-k="8">8</button>
+          <button class="btn" data-k="9">9</button>
+          <button class="btn op" data-k="*">×</button>
+
+          <button class="btn" data-k="4">4</button>
+          <button class="btn" data-k="5">5</button>
+          <button class="btn" data-k="6">6</button>
+          <button class="btn op" data-k="-">−</button>
+
+          <button class="btn" data-k="1">1</button>
+          <button class="btn" data-k="2">2</button>
+          <button class="btn" data-k="3">3</button>
+          <button class="btn op" data-k="+">+</button>
+
+          <button class="btn" data-k="0">0</button>
+          <button class="btn" data-k=".">.</button>
+          <button class="btn" data-k="⌫">⌫</button>
+          <button class="btn eq" data-k="=">=</button>
+        </div>
+      </div>
+
+      <div class="full-image" id="imgView">
+
+          <!--
+     Note to github: Place the source of the image that is uploaded here,
+    so that the image appears after the result of the mathematical calculations, as is supposed to happen.
+  -->
+
+        <img
+          src="diddyblud.png"
+        />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const overlay = document.getElementById("overlay");
+    const openBtn = document.getElementById("openBtn");
+    const closeBtn = document.getElementById("closeBtn");
+
+    const exprEl = document.getElementById("expr");
+    const resEl = document.getElementById("res");
+
+    const keys = document.getElementById("keys");
+    const calcView = document.getElementById("calcView");
+    const imgView = document.getElementById("imgView");
+
+
+    let expr = "";
+
+    function openModal() {
+      overlay.classList.add("show");
+      overlay.setAttribute("aria-hidden", "false");
+      resetAll();
+    }
+    function closeModal() {
+      overlay.classList.remove("show");
+      overlay.setAttribute("aria-hidden", "true");
+    }
+
+    function resetAll() {
+      expr = "";
+      exprEl.textContent = "";
+      resEl.textContent = "0";
+      imgView.classList.remove("show");
+      calcView.style.visibility = "visible";
+    }
+
+    function backspace() {
+      expr = expr.slice(0, -1);
+      exprEl.textContent = expr;
+    }
+
+function showAlways67ThenImage() {
+      resEl.textContent = "67";
+
+      setTimeout(() => {
+        calcView.style.visibility = "hidden";
+        imgView.classList.add("show");
+      }, 1000);
+    }
+
+    openBtn.addEventListener("click", openModal);
+    closeBtn.addEventListener("click", closeModal);
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!overlay.classList.contains("show")) return;
+      if (e.key === "Escape") return closeModal();
+
+      const allowed = "0123456789+-*/().";
+      if (allowed.includes(e.key)) {
+        expr += e.key;
+        exprEl.textContent = expr;
+      } else if (e.key === "Backspace") {
+        backspace();
+      } else if (e.key === "Enter") {
+        showAlways67ThenImage();
+      }
+    });
+
+    keys.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const k = btn.dataset.k;
+
+      if (k === "C") return resetAll();
+      if (k === "⌫") return backspace();
+      if (k === "=") return showAlways67ThenImage();
+
+      expr += k;
+      exprEl.textContent = expr;
+    });
+  </script>
+
+</body>
+</html>
